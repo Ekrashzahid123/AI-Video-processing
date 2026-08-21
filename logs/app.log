@@ -141,3 +141,92 @@ RuntimeError: Failed to open video file stream: 'uploads/nonexistent_file_path_1
 2026-08-21 16:36:42 | INFO    | [app.services.detector] | [ReqID: -] | YOLO model loaded: 'E:\AI Video processing\models\best.pt' on device 'cpu' with 3 classes (['cup', 'hand', 'phone'])
 2026-08-21 16:36:42 | INFO    | [app.main] | [ReqID: -] | YOLO model loaded: Model ready with 3 classes.
 2026-08-21 16:36:42 | INFO    | [app.main] | [ReqID: -] | ============================================================
+2026-08-21 16:37:05 | INFO    | [api.middleware] | [ReqID: req_bfa8a8426a] | Incoming request: GET /docs from 127.0.0.1
+2026-08-21 16:37:05 | INFO    | [api.middleware] | [ReqID: req_bfa8a8426a] | Completed request: GET /docs -> 200 (1.8ms)
+2026-08-21 16:37:05 | INFO    | [api.middleware] | [ReqID: req_5dd0faf7d2] | Incoming request: GET /openapi.json from 127.0.0.1
+2026-08-21 16:37:05 | INFO    | [api.middleware] | [ReqID: req_5dd0faf7d2] | Completed request: GET /openapi.json -> 200 (18.0ms)
+2026-08-21 16:38:27 | INFO    | [api.middleware] | [ReqID: req_23a72ec38e] | Incoming request: POST /video/process from 127.0.0.1
+2026-08-21 16:38:27 | WARNING | [app.utils.file_utils] | [ReqID: req_23a72ec38e] | Unsupported file format: received extension '.pdf' for file 'Ekrash Ai Engineer.pdf'
+2026-08-21 16:38:27 | WARNING | [app.main] | [ReqID: req_23a72ec38e] | APIException [400] Unsupported video format: Unsupported video format '.pdf'. Allowed formats: .avi, .m4v, .mkv, .mov, .mp4, .webm
+2026-08-21 16:38:27 | INFO    | [api.middleware] | [ReqID: req_23a72ec38e] | Completed request: POST /video/process -> 400 (11.9ms)
+2026-08-21 16:38:49 | INFO    | [api.middleware] | [ReqID: req_6a225dc845] | Incoming request: POST /video/process from 127.0.0.1
+2026-08-21 16:38:49 | INFO    | [app.utils.file_utils] | [ReqID: req_6a225dc845] | Video upload received: 'test video.mp4' (Job ID: c5eb7fd03629)
+2026-08-21 16:38:49 | INFO    | [app.utils.file_utils] | [ReqID: req_6a225dc845] | Saved upload successfully: 'test video.mp4' (4.80 MB) -> E:\AI Video processing\uploads\c5eb7fd03629_test video.mp4
+2026-08-21 16:38:49 | INFO    | [app.utils.file_utils] | [ReqID: req_6a225dc845] | Video integrity verified: 1080x1920 @ 25.0 FPS, 194 frames (7.76s)
+2026-08-21 16:38:49 | INFO    | [app.services.job_manager] | [ReqID: req_6a225dc845] | Job registered in queue: 'c5eb7fd03629' (file: 'test video.mp4', size: 4.80 MB)
+2026-08-21 16:38:49 | INFO    | [app.routes.video] | [ReqID: req_6a225dc845] | Video queued successfully: Job 'c5eb7fd03629' for file 'test video.mp4'
+2026-08-21 16:38:49 | INFO    | [api.middleware] | [ReqID: req_6a225dc845] | Completed request: POST /video/process -> 202 (266.3ms)
+2026-08-21 16:38:49 | INFO    | [app.services.video_processor] | [ReqID: req_6a225dc845] | Job started: Processing video for job 'c5eb7fd03629' (input: 'E:\AI Video processing\uploads\c5eb7fd03629_test video.mp4', conf=0.25, iou=0.45)
+2026-08-21 16:38:49 | INFO    | [app.services.job_manager] | [ReqID: req_6a225dc845] | Job started: 'c5eb7fd03629' (1080x1920, 194 frames, 7.76s duration)
+2026-08-21 16:39:04 | INFO    | [api.middleware] | [ReqID: req_33547cb96c] | Incoming request: GET /docs from 127.0.0.1
+2026-08-21 16:39:04 | INFO    | [api.middleware] | [ReqID: req_33547cb96c] | Completed request: GET /docs -> 200 (4.5ms)
+2026-08-21 16:39:04 | INFO    | [api.middleware] | [ReqID: req_6ff89cc058] | Incoming request: GET /openapi.json from 127.0.0.1
+2026-08-21 16:39:04 | INFO    | [api.middleware] | [ReqID: req_6ff89cc058] | Completed request: GET /openapi.json -> 200 (4.8ms)
+2026-08-21 16:39:16 | INFO    | [app.services.job_manager] | [ReqID: req_6a225dc845] | Processing completed: Job 'c5eb7fd03629' in 26.38s (Avg FPS: 7.35, Detections: 194)
+2026-08-21 16:39:16 | INFO    | [app.services.video_processor] | [ReqID: req_6a225dc845] | Processing completed: Job 'c5eb7fd03629' finished in 26.38s (194 frames @ 7.35 FPS, 194 total objects detected)
+2026-08-21 16:39:33 | INFO    | [api.middleware] | [ReqID: req_7a1fbee2d7] | Incoming request: POST /video/process from 127.0.0.1
+2026-08-21 16:39:33 | WARNING | [app.utils.file_utils] | [ReqID: req_7a1fbee2d7] | Unsupported file format: received extension '.pdf' for file 'Ekrash Ai Engineer.pdf'
+2026-08-21 16:39:33 | WARNING | [app.main] | [ReqID: req_7a1fbee2d7] | APIException [400] Unsupported video format: Unsupported video format '.pdf'. Allowed formats: .avi, .m4v, .mkv, .mov, .mp4, .webm
+2026-08-21 16:39:33 | INFO    | [api.middleware] | [ReqID: req_7a1fbee2d7] | Completed request: POST /video/process -> 400 (8.0ms)
+2026-08-21 16:39:52 | INFO    | [api.middleware] | [ReqID: req_725ce02194] | Incoming request: POST /video/process from 127.0.0.1
+2026-08-21 16:39:52 | INFO    | [app.utils.file_utils] | [ReqID: req_725ce02194] | Video upload received: 'test video.mp4' (Job ID: 7ca3082d1b5a)
+2026-08-21 16:39:52 | INFO    | [app.utils.file_utils] | [ReqID: req_725ce02194] | Saved upload successfully: 'test video.mp4' (4.80 MB) -> E:\AI Video processing\uploads\7ca3082d1b5a_test video.mp4
+2026-08-21 16:39:52 | INFO    | [app.utils.file_utils] | [ReqID: req_725ce02194] | Video integrity verified: 1080x1920 @ 25.0 FPS, 194 frames (7.76s)
+2026-08-21 16:39:52 | INFO    | [app.services.job_manager] | [ReqID: req_725ce02194] | Job registered in queue: '7ca3082d1b5a' (file: 'test video.mp4', size: 4.80 MB)
+2026-08-21 16:39:52 | INFO    | [app.routes.video] | [ReqID: req_725ce02194] | Video queued successfully: Job '7ca3082d1b5a' for file 'test video.mp4'
+2026-08-21 16:39:52 | INFO    | [api.middleware] | [ReqID: req_725ce02194] | Completed request: POST /video/process -> 202 (220.1ms)
+2026-08-21 16:39:52 | INFO    | [app.services.video_processor] | [ReqID: req_725ce02194] | Job started: Processing video for job '7ca3082d1b5a' (input: 'E:\AI Video processing\uploads\7ca3082d1b5a_test video.mp4', conf=0.25, iou=0.45)
+2026-08-21 16:39:52 | INFO    | [app.services.job_manager] | [ReqID: req_725ce02194] | Job started: '7ca3082d1b5a' (1080x1920, 194 frames, 7.76s duration)
+2026-08-21 16:40:17 | INFO    | [app.services.job_manager] | [ReqID: req_725ce02194] | Processing completed: Job '7ca3082d1b5a' in 24.98s (Avg FPS: 7.77, Detections: 194)
+2026-08-21 16:40:17 | INFO    | [app.services.video_processor] | [ReqID: req_725ce02194] | Processing completed: Job '7ca3082d1b5a' finished in 24.98s (194 frames @ 7.77 FPS, 194 total objects detected)
+2026-08-21 16:40:30 | INFO    | [api.middleware] | [ReqID: req_6d0f6c34ab] | Incoming request: POST /video/process from 127.0.0.1
+2026-08-21 16:40:30 | INFO    | [app.utils.file_utils] | [ReqID: req_6d0f6c34ab] | Video upload received: 'test video.mp4' (Job ID: dea981f4146d)
+2026-08-21 16:40:30 | INFO    | [app.utils.file_utils] | [ReqID: req_6d0f6c34ab] | Saved upload successfully: 'test video.mp4' (4.80 MB) -> E:\AI Video processing\uploads\dea981f4146d_test video.mp4
+2026-08-21 16:40:30 | INFO    | [app.utils.file_utils] | [ReqID: req_6d0f6c34ab] | Video integrity verified: 1080x1920 @ 25.0 FPS, 194 frames (7.76s)
+2026-08-21 16:40:30 | INFO    | [app.services.job_manager] | [ReqID: req_6d0f6c34ab] | Job registered in queue: 'dea981f4146d' (file: 'test video.mp4', size: 4.80 MB)
+2026-08-21 16:40:30 | INFO    | [app.routes.video] | [ReqID: req_6d0f6c34ab] | Video queued successfully: Job 'dea981f4146d' for file 'test video.mp4'
+2026-08-21 16:40:30 | INFO    | [api.middleware] | [ReqID: req_6d0f6c34ab] | Completed request: POST /video/process -> 202 (138.3ms)
+2026-08-21 16:40:30 | INFO    | [app.services.video_processor] | [ReqID: req_6d0f6c34ab] | Job started: Processing video for job 'dea981f4146d' (input: 'E:\AI Video processing\uploads\dea981f4146d_test video.mp4', conf=0.25, iou=0.45)
+2026-08-21 16:40:30 | INFO    | [app.services.job_manager] | [ReqID: req_6d0f6c34ab] | Job started: 'dea981f4146d' (1080x1920, 194 frames, 7.76s duration)
+2026-08-21 16:40:39 | INFO    | [api.middleware] | [ReqID: req_e9d51eea65] | Incoming request: GET /docs from 127.0.0.1
+2026-08-21 16:40:39 | INFO    | [api.middleware] | [ReqID: req_e9d51eea65] | Completed request: GET /docs -> 200 (1.0ms)
+2026-08-21 16:40:39 | INFO    | [api.middleware] | [ReqID: req_fc14ac9a5c] | Incoming request: GET /openapi.json from 127.0.0.1
+2026-08-21 16:40:39 | INFO    | [api.middleware] | [ReqID: req_fc14ac9a5c] | Completed request: GET /openapi.json -> 200 (2.0ms)
+2026-08-21 16:40:46 | INFO    | [app.services.job_manager] | [ReqID: req_6d0f6c34ab] | Processing completed: Job 'dea981f4146d' in 16.22s (Avg FPS: 11.96, Detections: 194)
+2026-08-21 16:40:46 | INFO    | [app.services.video_processor] | [ReqID: req_6d0f6c34ab] | Processing completed: Job 'dea981f4146d' finished in 16.22s (194 frames @ 11.96 FPS, 194 total objects detected)
+2026-08-21 16:41:06 | INFO    | [api.middleware] | [ReqID: req_0d087a09eb] | Incoming request: POST /video/process from 127.0.0.1
+2026-08-21 16:41:06 | WARNING | [app.utils.file_utils] | [ReqID: req_0d087a09eb] | Unsupported file format: received extension '.pdf' for file 'Ekrash Ai Engineer.pdf'
+2026-08-21 16:41:06 | WARNING | [app.main] | [ReqID: req_0d087a09eb] | APIException [400] Unsupported video format: Unsupported video format '.pdf'. Allowed formats: .avi, .m4v, .mkv, .mov, .mp4, .webm
+2026-08-21 16:41:06 | INFO    | [api.middleware] | [ReqID: req_0d087a09eb] | Completed request: POST /video/process -> 400 (8.0ms)
+2026-08-21 16:41:29 | INFO    | [api.middleware] | [ReqID: req_fee9533452] | Incoming request: POST /video/process from 127.0.0.1
+2026-08-21 16:41:29 | INFO    | [app.utils.file_utils] | [ReqID: req_fee9533452] | Video upload received: 'test video.mp4' (Job ID: 3f883a95b692)
+2026-08-21 16:41:29 | INFO    | [app.utils.file_utils] | [ReqID: req_fee9533452] | Saved upload successfully: 'test video.mp4' (4.80 MB) -> E:\AI Video processing\uploads\3f883a95b692_test video.mp4
+2026-08-21 16:41:29 | INFO    | [app.utils.file_utils] | [ReqID: req_fee9533452] | Video integrity verified: 1080x1920 @ 25.0 FPS, 194 frames (7.76s)
+2026-08-21 16:41:29 | INFO    | [app.services.job_manager] | [ReqID: req_fee9533452] | Job registered in queue: '3f883a95b692' (file: 'test video.mp4', size: 4.80 MB)
+2026-08-21 16:41:29 | INFO    | [app.routes.video] | [ReqID: req_fee9533452] | Video queued successfully: Job '3f883a95b692' for file 'test video.mp4'
+2026-08-21 16:41:29 | INFO    | [api.middleware] | [ReqID: req_fee9533452] | Completed request: POST /video/process -> 202 (205.2ms)
+2026-08-21 16:41:29 | INFO    | [app.services.video_processor] | [ReqID: req_fee9533452] | Job started: Processing video for job '3f883a95b692' (input: 'E:\AI Video processing\uploads\3f883a95b692_test video.mp4', conf=0.25, iou=0.45)
+2026-08-21 16:41:29 | INFO    | [app.services.job_manager] | [ReqID: req_fee9533452] | Job started: '3f883a95b692' (1080x1920, 194 frames, 7.76s duration)
+2026-08-21 16:41:49 | INFO    | [api.middleware] | [ReqID: req_3c99eea0be] | Incoming request: GET /video/status/gggggggggg from 127.0.0.1
+2026-08-21 16:41:49 | WARNING | [app.routes.video] | [ReqID: req_3c99eea0be] | Job status requested for non-existent job ID: 'gggggggggg'
+2026-08-21 16:41:49 | WARNING | [app.main] | [ReqID: req_3c99eea0be] | APIException [404] Job not found: Video processing job with ID 'gggggggggg' was not found.
+2026-08-21 16:41:49 | INFO    | [api.middleware] | [ReqID: req_3c99eea0be] | Completed request: GET /video/status/gggggggggg -> 404 (3.1ms)
+2026-08-21 16:41:55 | INFO    | [app.services.job_manager] | [ReqID: req_fee9533452] | Processing completed: Job '3f883a95b692' in 25.48s (Avg FPS: 7.61, Detections: 194)
+2026-08-21 16:41:55 | INFO    | [app.services.video_processor] | [ReqID: req_fee9533452] | Processing completed: Job '3f883a95b692' finished in 25.48s (194 frames @ 7.61 FPS, 194 total objects detected)
+2026-08-21 16:42:08 | INFO    | [api.middleware] | [ReqID: req_329bbb2bf5] | Incoming request: GET /video/status/99998664556 from 127.0.0.1
+2026-08-21 16:42:08 | WARNING | [app.routes.video] | [ReqID: req_329bbb2bf5] | Job status requested for non-existent job ID: '99998664556'
+2026-08-21 16:42:08 | WARNING | [app.main] | [ReqID: req_329bbb2bf5] | APIException [404] Job not found: Video processing job with ID '99998664556' was not found.
+2026-08-21 16:42:08 | INFO    | [api.middleware] | [ReqID: req_329bbb2bf5] | Completed request: GET /video/status/99998664556 -> 404 (3.0ms)
+2026-08-21 16:42:19 | INFO    | [api.middleware] | [ReqID: req_2ee63f88b5] | Incoming request: GET /video/status/3f883a95b692 from 127.0.0.1
+2026-08-21 16:42:19 | INFO    | [api.middleware] | [ReqID: req_2ee63f88b5] | Completed request: GET /video/status/3f883a95b692 -> 200 (2.0ms)
+2026-08-21 16:42:36 | INFO    | [api.middleware] | [ReqID: req_7923ee5546] | Incoming request: GET /video/result/877 from 127.0.0.1
+2026-08-21 16:42:36 | WARNING | [app.routes.video] | [ReqID: req_7923ee5546] | Job result requested for non-existent job ID: '877'
+2026-08-21 16:42:36 | WARNING | [app.main] | [ReqID: req_7923ee5546] | APIException [404] Job not found: Video processing job with ID '877' was not found.
+2026-08-21 16:42:36 | INFO    | [api.middleware] | [ReqID: req_7923ee5546] | Completed request: GET /video/result/877 -> 404 (3.9ms)
+2026-08-21 16:42:48 | INFO    | [api.middleware] | [ReqID: req_300d171af9] | Incoming request: GET /video/result/3f883a95b692 from 127.0.0.1
+2026-08-21 16:42:48 | INFO    | [api.middleware] | [ReqID: req_300d171af9] | Completed request: GET /video/result/3f883a95b692 -> 200 (2.0ms)
+2026-08-21 16:42:58 | INFO    | [api.middleware] | [ReqID: req_7ac20af343] | Incoming request: GET /video/jobs from 127.0.0.1
+2026-08-21 16:42:58 | INFO    | [api.middleware] | [ReqID: req_7ac20af343] | Completed request: GET /video/jobs -> 200 (1.0ms)
+2026-08-21 16:43:20 | INFO    | [api.middleware] | [ReqID: req_98cb90e753] | Incoming request: DELETE /video/jobs/3f883a95b692 from 127.0.0.1
+2026-08-21 16:43:20 | INFO    | [app.services.job_manager] | [ReqID: req_98cb90e753] | Job '3f883a95b692' removed from job manager.
+2026-08-21 16:43:20 | INFO    | [api.middleware] | [ReqID: req_98cb90e753] | Completed request: DELETE /video/jobs/3f883a95b692 -> 200 (4.0ms)
