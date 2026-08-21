@@ -136,3 +136,8 @@ RuntimeError: Failed to open video file stream: 'uploads/nonexistent_file_path_1
 2026-08-21 15:44:22 | INFO    | [app.services.video_processor] | [ReqID: req_94d509065d] | Processing completed: Job 'cd8aee080a2d' finished in 13.68s (50 frames @ 3.66 FPS, 50 total objects detected)
 2026-08-21 15:44:32 | INFO    | [api.middleware] | [ReqID: req_d084881b6e] | Incoming request: GET /video/status/cd8aee080a2d from 127.0.0.1
 2026-08-21 15:44:32 | INFO    | [api.middleware] | [ReqID: req_d084881b6e] | Completed request: GET /video/status/cd8aee080a2d -> 200 (2.8ms)
+2026-08-21 16:36:42 | INFO    | [app.main] | [ReqID: -] | ============================================================
+2026-08-21 16:36:42 | INFO    | [app.main] | [ReqID: -] | Starting AI Video Processing API Service (Production Mode)...
+2026-08-21 16:36:42 | INFO    | [app.services.detector] | [ReqID: -] | YOLO model loaded: 'E:\AI Video processing\models\best.pt' on device 'cpu' with 3 classes (['cup', 'hand', 'phone'])
+2026-08-21 16:36:42 | INFO    | [app.main] | [ReqID: -] | YOLO model loaded: Model ready with 3 classes.
+2026-08-21 16:36:42 | INFO    | [app.main] | [ReqID: -] | ============================================================
