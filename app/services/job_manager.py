@@ -3,6 +3,10 @@ from datetime import datetime, timezone
 from typing import Dict, Optional, Any, List
 import threading
 
+from app.utils.logger import setup_logger
+
+logger = setup_logger("app.services.job_manager")
+
 
 class JobManager:
     """
@@ -33,7 +37,7 @@ class JobManager:
             "filename": filename,
             "file_size_bytes": file_size_bytes,
             "status": "queued",
-            "progress": 0,
+            "progress": 0.0,
             "input_path": input_path,
             "output_path": output_path,
             "created_at": now,
@@ -53,6 +57,8 @@ class JobManager:
         }
         with self._lock:
             self._jobs[job_id] = job_data
+            
+        logger.info(f"Job registered in queue: '{job_id}' (file: '{filename}', size: {file_size_bytes/(1024*1024):.2f} MB)")
         return job_data
 
     def get_job(self, job_id: str) -> Optional[Dict[str, Any]]:
@@ -60,7 +66,6 @@ class JobManager:
         with self._lock:
             job = self._jobs.get(job_id)
             if job:
-                # Return a shallow copy
                 return dict(job)
             return None
 
@@ -99,14 +104,21 @@ class JobManager:
                 self._jobs[job_id]["statistics"]["input_resolution"] = resolution
                 self._jobs[job_id]["statistics"]["video_duration_sec"] = duration_sec
 
+        logger.info(f"Job started: '{job_id}' ({resolution}, {total_frames} frames, {duration_sec}s duration)")
+
     def mark_completed(self, job_id: str, final_statistics: Dict[str, Any]):
         """Mark job as completed with final metrics."""
         with self._lock:
             if job_id in self._jobs:
                 self._jobs[job_id]["status"] = "completed"
-                self._jobs[job_id]["progress"] = 100
+                self._jobs[job_id]["progress"] = 100.0
                 self._jobs[job_id]["completed_at"] = datetime.now(timezone.utc).isoformat()
                 self._jobs[job_id]["statistics"].update(final_statistics)
+
+        logger.info(
+            f"Processing completed: Job '{job_id}' in {final_statistics.get('processing_time_sec', 0)}s "
+            f"(Avg FPS: {final_statistics.get('average_fps', 0)}, Detections: {final_statistics.get('total_detections', 0)})"
+        )
 
     def mark_failed(self, job_id: str, error_message: str):
         """Mark job as failed with error details."""
@@ -115,6 +127,8 @@ class JobManager:
                 self._jobs[job_id]["status"] = "failed"
                 self._jobs[job_id]["completed_at"] = datetime.now(timezone.utc).isoformat()
                 self._jobs[job_id]["error"] = str(error_message)
+
+        logger.error(f"Video processing failed: Job '{job_id}' encountered error: {error_message}")
 
     def list_jobs(self, limit: int = 50) -> List[Dict[str, Any]]:
         """List all tracked jobs sorted by created_at descending."""
@@ -126,7 +140,10 @@ class JobManager:
     def delete_job(self, job_id: str) -> Optional[Dict[str, Any]]:
         """Remove a job from manager."""
         with self._lock:
-            return self._jobs.pop(job_id, None)
+            removed = self._jobs.pop(job_id, None)
+        if removed:
+            logger.info(f"Job '{job_id}' removed from job manager.")
+        return removed
 
 
 # Global singleton instance

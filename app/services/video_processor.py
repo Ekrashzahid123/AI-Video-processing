@@ -3,24 +3,32 @@ import time
 import cv2
 import traceback
 from typing import Dict, Any
+
+from app.utils.logger import setup_logger, set_request_id
 from app.services.detector import YOLODetector
 from app.services.job_manager import job_manager
+
+logger = setup_logger("app.services.video_processor")
 
 
 def process_video_task(
     job_id: str,
     conf_threshold: float = 0.25,
     iou_threshold: float = 0.45,
-    skip_frames: int = 1
+    skip_frames: int = 1,
+    request_id: str = "-"
 ):
     """
     Background worker function for asynchronous frame-by-frame video inference.
     Reads input video, applies YOLO object detection, renders visual boxes and HUD,
     and writes the annotated video to output destination.
     """
+    if request_id != "-":
+        set_request_id(request_id)
+
     job = job_manager.get_job(job_id)
     if not job:
-        print(f"[VideoProcessor] Job '{job_id}' not found in JobManager.")
+        logger.error(f"Job '{job_id}' not found in JobManager upon background task start.")
         return
 
     input_path = job["input_path"]
@@ -31,10 +39,10 @@ def process_video_task(
     start_time = time.time()
 
     try:
-        print(f"[VideoProcessor] Starting video processing for job '{job_id}' from '{input_path}'...")
+        logger.info(f"Job started: Processing video for job '{job_id}' (input: '{input_path}', conf={conf_threshold}, iou={iou_threshold})")
         cap = cv2.VideoCapture(input_path)
         if not cap.isOpened():
-            raise RuntimeError(f"Failed to open video file: {input_path}")
+            raise RuntimeError(f"Failed to open video file stream: '{input_path}'")
 
         # Video metadata
         fps = cap.get(cv2.CAP_PROP_FPS)
@@ -57,17 +65,15 @@ def process_video_task(
             duration_sec=duration_sec
         )
 
-        # Output Video Writer setup
-        # FourCC 'mp4v' for widespread compatibility across Windows and Linux
+        # Output Video Writer setup (FourCC 'mp4v')
         fourcc = cv2.VideoWriter_fourcc(*'mp4v')
         out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
         if not out.isOpened():
-            # Fallback to avc1 or XVID
             fourcc_fallback = cv2.VideoWriter_fourcc(*'avc1')
             out = cv2.VideoWriter(output_path, fourcc_fallback, fps, (width, height))
 
         if not out.isOpened():
-            raise RuntimeError(f"Could not initialize OpenCV VideoWriter for output path: {output_path}")
+            raise RuntimeError(f"OpenCV VideoWriter failed to initialize output at: '{output_path}'")
 
         # Initialize detector
         detector = YOLODetector()
@@ -110,9 +116,9 @@ def process_video_task(
             instant_fps = 1.0 / frame_duration
             fps_smoothing = 0.9 * fps_smoothing + 0.1 * instant_fps
 
-            # Update job progress periodically (every 5 frames or every 0.3s)
+            # Update job progress periodically
             now = time.time()
-            if processed_frames % 5 == 0 or processed_frames == total_frames or (now - last_progress_update > 0.3):
+            if processed_frames % 10 == 0 or processed_frames == total_frames or (now - last_progress_update > 0.5):
                 elapsed = now - start_time
                 avg_fps = processed_frames / max(1e-5, elapsed)
                 job_manager.update_job_progress(
@@ -142,11 +148,14 @@ def process_video_task(
         }
 
         job_manager.mark_completed(job_id, final_stats)
-        print(f"[VideoProcessor] Job '{job_id}' completed successfully in {total_elapsed:.2f}s (Avg FPS: {final_avg_fps}). Total detections: {total_detections}")
+        logger.info(
+            f"Processing completed: Job '{job_id}' finished in {total_elapsed:.2f}s "
+            f"({processed_frames} frames @ {final_avg_fps} FPS, {total_detections} total objects detected)"
+        )
 
     except Exception as e:
-        error_msg = f"{str(e)}\n{traceback.format_exc()}"
-        print(f"[VideoProcessor] Error processing job '{job_id}': {error_msg}")
+        error_msg = f"{str(e)}"
+        logger.error(f"Video processing failed: Job '{job_id}' failed: {error_msg}\n{traceback.format_exc()}")
         job_manager.mark_failed(job_id, str(e))
 
     finally:

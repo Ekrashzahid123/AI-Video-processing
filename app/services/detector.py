@@ -6,6 +6,10 @@ from typing import Dict, List, Tuple, Any
 from ultralytics import YOLO
 import torch
 
+from app.utils.logger import setup_logger
+
+logger = setup_logger("app.services.detector")
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_MODEL_PATH = os.path.join(BASE_DIR, "models", "best.pt")
 FALLBACK_MODEL_PATH = os.path.join(BASE_DIR, "model", "best.pt")
@@ -14,8 +18,8 @@ GENERIC_MODEL_PATH = os.path.join(BASE_DIR, "models", "yolov8n.pt")
 
 class YOLODetector:
     """
-    Custom YOLO Object Detector for 3 classes: 'cup', 'hand', 'phone'.
-    Draws individual bounding boxes on every detected instance (e.g. separate boxes for 2 cups).
+    Custom YOLO Object Detector for custom classes (e.g. cup, hand, phone).
+    Draws individual bounding boxes on every detected instance.
     """
     _instance = None
 
@@ -40,15 +44,16 @@ class YOLODetector:
 
         self.model_path = resolved_path
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        print(f"[YOLODetector] Loading YOLO model from '{self.model_path}' on device '{self.device}'...")
         
         try:
             self.model = YOLO(self.model_path)
             self.class_names = self.model.names if hasattr(self.model, "names") else {}
+            logger.info(f"YOLO model loaded: '{self.model_path}' on device '{self.device}' with {len(self.class_names)} classes ({list(self.class_names.values())})")
         except Exception as e:
-            print(f"[YOLODetector] Warning: Failed to load '{self.model_path}': {e}. Falling back to 'yolov8n.pt'...")
+            logger.warning(f"Could not load custom weights '{self.model_path}': {e}. Falling back to 'yolov8n.pt'...")
             self.model = YOLO("yolov8n.pt")
             self.class_names = self.model.names
+            logger.info(f"YOLO model loaded (fallback): 'yolov8n.pt' on device '{self.device}' with {len(self.class_names)} classes.")
 
         # Distinct BGR color palette for custom classes (cup, hand, phone)
         self.class_color_map = {
@@ -66,7 +71,6 @@ class YOLODetector:
         ]
         
         self._initialized = True
-        print(f"[YOLODetector] Initialized successfully. Model classes: {self.class_names}")
 
     def get_color(self, class_name: str, class_id: int) -> Tuple[int, int, int]:
         """Return a distinct BGR color for class."""
@@ -86,7 +90,7 @@ class YOLODetector:
     ) -> Tuple[np.ndarray, List[Dict[str, Any]], Dict[str, int]]:
         """
         Runs YOLO inference on the given frame.
-        Draws individual bounding boxes for each separate object detected (e.g. 2 separate cups).
+        Draws individual bounding boxes for each separate object detected.
         """
         results = self.model.predict(
             source=frame,
@@ -106,8 +110,7 @@ class YOLODetector:
             boxes = result.boxes
 
             if boxes is not None and len(boxes) > 0:
-                # Each detected object is processed individually
-                for i, box in enumerate(boxes):
+                for box in boxes:
                     xyxy = box.xyxy[0].cpu().numpy().astype(int)
                     conf = float(box.conf[0].cpu().numpy())
                     cls_id = int(box.cls[0].cpu().numpy())
@@ -124,17 +127,16 @@ class YOLODetector:
 
                     # Draw separate bounding box for this individual object
                     x1, y1, x2, y2 = xyxy
-                    # Clamp coordinates to frame boundary
                     x1, y1 = max(0, x1), max(0, y1)
                     x2, y2 = min(w, x2), min(h, y2)
 
                     color = self.get_color(cls_name, cls_id)
                     thickness = max(2, int(min(w, h) / 350))
 
-                    # 1. Main rectangle around this individual object
+                    # Main rectangle
                     cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), color, thickness)
 
-                    # 2. Individual label badge: e.g. "cup 92%"
+                    # Label badge
                     label_text = f"{cls_name} {conf:.0%}"
                     font_scale = max(0.45, min(w, h) / 1200)
                     font_thick = max(1, thickness - 1)
@@ -145,7 +147,6 @@ class YOLODetector:
                     tag_x2 = min(w, x1 + text_w + 10)
                     cv2.rectangle(annotated_frame, (x1, tag_y1), (tag_x2, tag_y2), color, -1)
 
-                    # Label text in contrasting dark color
                     cv2.putText(
                         annotated_frame,
                         label_text,
@@ -157,7 +158,7 @@ class YOLODetector:
                         cv2.LINE_AA,
                     )
 
-        # Draw simple HUD Header Overlay
+        # Draw HUD Header Overlay
         annotated_frame = self._draw_hud(
             annotated_frame,
             frame_idx=frame_idx,
@@ -186,7 +187,6 @@ class YOLODetector:
         hud_height = max(36, int(height * 0.05))
         overlay = frame.copy()
         
-        # Semi-transparent dark banner
         cv2.rectangle(overlay, (0, 0), (width, hud_height), (20, 20, 20), -1)
         cv2.addWeighted(overlay, 0.7, frame, 0.3, 0, frame)
 
